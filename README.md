@@ -1,16 +1,27 @@
 # Kaggle Blueprints
 
+**Live demo:** <https://ataturhan21.github.io/Kaggle-Blueprints/> (a recorded run with its output)
+
 An experimental tabular-classification notebook with data exploration, preprocessing, boosted-tree models, hyperparameter search, feature analysis, and ensembling. The checked-in example uses Titanic passenger data.
 
-**[Open the notebook](notebooks/Tabular%20Data%20Notebook.ipynb)** · **[Sample inputs](input/)**
+**[Open the notebook](notebooks/Tabular%20Data%20Notebook.ipynb)** · **[Sample inputs](input/)** · **[What is proven](docs/what-is-proven.md)**
+
+## Start with 1 command
+
+```bash
+./start.sh
+```
+
+It runs the notebook's own preparation cells and 4 boosted-tree model cells on the Titanic files in `input/`, and prints their accuracy. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and an internet connection for the packages. On Windows, run it in Git Bash or WSL.
 
 ## Contents
 
+- [Start with 1 command](#start-with-1-command)
 - [Repository guide](#repository-guide)
 - [Working with the notebook](#working-with-the-notebook)
 - [Environment](#environment)
 - [Preprocessing and generated files](#preprocessing-and-generated-files)
-- [Saved notebook results](#saved-notebook-results)
+- [Measured results](#measured-results)
 - [Focused regression checks](#focused-regression-checks)
 - [Copyright](#copyright)
 
@@ -62,21 +73,19 @@ The export cell writes features and targets under `output/processed/`, preservin
 
 These files include a `row_id` column for alignment. Model sections may also write experiment logs, TPOT exports, a DataPrep report under `Reports/`, and submission CSVs with the `PassengerId,Survived` columns of `input/gender_submission.csv`. Apart from the tracked TPOT example, these generated files are listed in `.gitignore`. Kernel shutdown is optional and disabled by default.
 
-## Saved notebook results
+## Measured results
 
-Copied from the outputs saved in the notebook (Titanic data, March 2023). The cells ran across several sessions and some outputs were printed by earlier versions of the code, so treat them as a historical record, not a benchmark.
+`./start.sh` on the current code, Titanic data, 1 split with seed 42 (623 training and 268 validation passengers), default model settings:
 
-| Notebook step | Saved output |
-| --- | --- |
-| Adversarial validation, numeric columns with `PassengerId` | test AUC 0.999 |
-| Adversarial validation, after dropping `PassengerId` | test AUC 0.531 |
-| LightGBM, 5-fold CV accuracy on the training split | 0.799 |
-| XGBoost, 5-fold CV accuracy on the training split | 0.803 |
-| CatBoost, 5-fold CV accuracy on the training split | 0.817 |
-| TPOT, best internal CV accuracy | 0.828 |
-| TPOT, accuracy on the validation split | 0.810 |
+| Model | 5-fold accuracy | Validation accuracy |
+| --- | --- | --- |
+| Always guess the larger class | | 0.616 |
+| HistGradientBoosting | 0.809 | 0.806 |
+| LightGBM | 0.811 | 0.795 |
+| XGBoost | 0.793 | 0.791 |
+| CatBoost | 0.825 | 0.791 |
 
-The adversarial-validation drop shows `PassengerId` alone separated the training and test files. The saved hyperparameter-search outputs are omitted because their logged parameters do not match the search spaces in the current cells.
+A model that sees `PassengerId` tells the training file from the test file every time (AUC 1.000). Without it, it cannot (AUC 0.524).
 
 ## Focused regression checks
 
@@ -87,7 +96,7 @@ python -m unittest discover -s tests -v
 
 The checks cover every code cell parsing, the submission schema, required imports, the tuning-cell typo fixes, SHAP plot inputs, the MLflow setup order, preprocessing/export behavior, unseen and missing categorical values, training-only imputation, preprocessing cell execution order, optional feature recipes, and logger timestamp formatting. The pinned check environment uses Python 3.12. These tests use pandas and scikit-learn without executing the complete notebook or training models.
 
-Saved notebook outputs are historical records. The full experiment environment and model scores have not been reproduced by these focused checks.
+Saved notebook outputs are historical records from March 2023. They do not describe the current code.
 
 ## Copyright
 
